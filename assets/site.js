@@ -34,3 +34,15 @@ document.querySelectorAll('.nav__item').forEach(item => {
   document.querySelectorAll('.btn').forEach(el => follow(el, (x, y) => ({ x: (x - .5) * 12, y: (y - .5) * 8 }), a => { el.style.translate = a.x.toFixed(1) + 'px ' + a.y.toFixed(1) + 'px'; }));
   document.querySelectorAll('[data-spot]').forEach(el => el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); el.style.setProperty('--mx', e.clientX - r.left + 'px'); el.style.setProperty('--my', e.clientY - r.top + 'px'); }));
 })();
+
+// Client reviews: the buttons move the track one slide (and wrap round); swiping and the arrow keys move it too.
+document.querySelectorAll('[data-slides]').forEach(box => {
+  const track = box.querySelector('.slides__track'), slides = [...track.children], dots = box.querySelectorAll('.slides__dots i'), count = box.querySelector('.slides__count'); let at = 0;
+  const mark = i => { if (i === at) return; at = i; dots.forEach((d, k) => d.classList.toggle('is-on', k === i)); count.textContent = `${i + 1} of ${slides.length}`; sync(); };
+  const sync = () => slides.forEach((s, k) => { s.inert = k !== at; });
+  const go = i => { i = (i + slides.length) % slides.length; track.scrollTo({ left: i * track.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  box.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => go(at + +b.dataset.step)));
+  track.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); go(at + d); } });
+  track.addEventListener('scroll', () => mark(Math.round(track.scrollLeft / track.clientWidth)), { passive: true });
+  addEventListener('resize', () => track.scrollTo({ left: at * track.clientWidth, behavior: 'auto' })); sync();
+});
