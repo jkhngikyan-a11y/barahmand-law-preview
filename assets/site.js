@@ -46,3 +46,13 @@ document.querySelectorAll('[data-slides]').forEach(box => {
   track.addEventListener('scroll', () => mark(Math.round(track.scrollLeft / track.clientWidth)), { passive: true });
   addEventListener('resize', () => track.scrollTo({ left: at * track.clientWidth, behavior: 'auto' })); sync();
 });
+
+// What happened at work: pointing at a line (or pressing it) shows its claims; on a phone each line opens under itself.
+document.querySelectorAll('[data-sits]').forEach(box => {
+  const items = [...box.querySelectorAll('.sit')], wide = matchMedia('(min-width: 1024px)'); let t = 0;
+  const open = (it, on = true) => items.forEach(x => { const y = x === it && on; x.classList.toggle('is-on', y); x.querySelector('button').setAttribute('aria-expanded', y); });
+  items.forEach(it => { const b = it.querySelector('button');
+    b.addEventListener('click', () => open(it, wide.matches || !it.classList.contains('is-on')));
+    b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && wide.matches) t = setTimeout(open, 90, it); }); b.addEventListener('pointerleave', () => clearTimeout(t)); });
+  wide.addEventListener('change', () => { if (wide.matches && !items.some(x => x.classList.contains('is-on'))) open(items[0]); });
+});
